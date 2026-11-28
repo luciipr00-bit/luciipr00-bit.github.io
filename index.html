@@ -179,7 +179,7 @@
   <h2>Crie o seu bot</h2>
   <div class="chamadas">
     <a class="botao" href="https://t.me/luciol0?text=oi%2C%20quero%20criar%20o%20meu%20bot%20PROVips" target="_blank" rel="noopener">Criar comigo<small>Me chame e eu te ajudo</small></a>
-    <a class="botao vazado" href="https://t.me/proassi_bot" target="_blank" rel="noopener">Criar por conta própria<small>Direto na central, no seu tempo</small></a>
+    <a class="botao vazado" href="https://t.me/proassi_bot?start=criar" target="_blank" rel="noopener">Criar por conta própria<small>Direto na central, no seu tempo</small></a>
   </div>
 
   <nav class="links">
@@ -231,7 +231,8 @@
     tg.ready();
     tg.expand();
     document.querySelectorAll('a[href^="https://t.me/"]').forEach((a) => {
-      a.addEventListener("click", (e) => { e.preventDefault(); tg.openTelegramLink(a.href); });
+      // O Telegram não fecha o Mini App sozinho ao abrir outra conversa: sem o `close`, o bot abre atrás da página.
+      a.addEventListener("click", (e) => { e.preventDefault(); tg.openTelegramLink(a.href); setTimeout(() => tg.close(), 150); });
     });
   }
 </script>
