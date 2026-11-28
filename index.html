@@ -3,152 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070b14">
-<title>PRO</title>
+<meta name="theme-color" content="#0b0104">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>PROVips</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
+  /* Painel de comando: logo, frase, vendas ao vivo, 8 destaques, 3 passos, taxa, 2 chamadas no fim. */
   :root {
     color-scheme: dark;
-    --fundo: #070b14;
-    --painel: #0d1424;
-    --painel-2: #111b30;
-    --linha: #1e2c48;
-    --texto: #e6edf8;
-    --texto-2: #7f92b4;
-    --ciano: #38d5ff;
-    --ambar: #ffb547;
-    --violeta: #8f7bff;
-    --ok: #3ddc97;
-    --display: "Sora", "Segoe UI", system-ui, sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --fundo: #0b0104;
+    --vidro: rgba(40, 6, 17, .72);
+    --linha: #3a1822;
+    --texto: #f6ecee;
+    --texto-2: #b3949c;
+    --vermelho: #cf5c69;
+    --vermelho-fundo: #94283a;
+    --brilho: rgba(207, 92, 105, .2);
+    --grade: rgba(207, 92, 105, .05);
+    --verde: #4dffa8;
+    --branco: #ffffff;
+    --titulo: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  img { max-width: 100%; }
   body {
+    margin: 0; min-height: 100vh;
     background-color: var(--fundo);
     background-image:
-      radial-gradient(48rem 22rem at 50% -6rem, rgba(56, 213, 255, .14), transparent 70%),
-      linear-gradient(rgba(56, 213, 255, .045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(56, 213, 255, .045) 1px, transparent 1px);
-    background-size: auto, 32px 32px, 32px 32px;
-    background-position: 0 0, -1px -1px, -1px -1px;
+      linear-gradient(var(--grade) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grade) 1px, transparent 1px);
+    background-size: 28px 28px;
     color: var(--texto);
-    font-family: var(--mono);
-    font-size: 14px;
-    line-height: 1.6;
-    padding-inline: 18px;
-    padding-block: 36px 56px;
+    font: 400 13px/1.5 var(--mono);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 32px;
   }
-  main { max-width: 480px; margin: 0 auto; display: grid; gap: 26px; }
+  main { max-width: 440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  p { margin: 0; }
+  :focus-visible { outline: 2px solid var(--branco); outline-offset: 3px; }
 
-  /* barra de status no topo */
-  .status {
-    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2);
-    border: 1px solid var(--linha); background: rgba(13, 20, 36, .8); border-radius: 10px; padding: 8px 12px;
-  }
-  .ponto { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: 8px; box-shadow: 0 0 8px var(--ok); animation: pulsa 2s ease-in-out infinite; }
-  @keyframes pulsa { 50% { opacity: .35; } }
+  .capa { position: relative; }
+  .capa img { display: block; width: 100%; height: 150px; object-fit: contain; filter: saturate(.72) brightness(.92);-webkit-mask-image: radial-gradient(37% 70% at 50% 50%, #000 62%, transparent); mask-image: radial-gradient(37% 70% at 50% 50%, #000 62%, transparent); }
+  .online { position: absolute; top: 10px; right: 0; display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--texto-2); }
+  .ponto { width: 7px; height: 7px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 8px var(--verde); animation: pulsa 1.6s ease-in-out infinite; }
+  @keyframes pulsa { 50% { opacity: .3; } }
 
-  .apresenta { display: grid; gap: 12px; }
-  .prompt { margin: 0; color: var(--ciano); font-size: 13px; }
-  .prompt .cursor { display: inline-block; width: 8px; height: 15px; background: var(--ciano); vertical-align: -2px; margin-left: 2px; animation: pisca 1s steps(1) infinite; }
-  @keyframes pisca { 50% { opacity: 0; } }
-  h1 { margin: 0; font: 800 36px/1.05 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
-  h1 span { background: linear-gradient(90deg, var(--ciano), var(--violeta)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .frase { margin: 0; color: var(--texto-2); max-width: 44ch; }
+  h1 { margin: 0; text-align: center; font: 700 clamp(26px, 8.4vw, 36px)/1.08 var(--titulo); text-transform: uppercase; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--vermelho); text-shadow: 0 0 18px var(--brilho); }
 
-  .rotulo { margin: 0 0 12px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--texto-2); }
-  .rotulo::before { content: "// "; color: var(--ciano); }
+  /* painel de vendas ao vivo */
+  .painel { position: relative; overflow: hidden; background: var(--vidro); border: 1px solid var(--linha); padding: 12px 14px; clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+  .painel::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--vermelho), transparent); animation: varre 3.2s linear infinite; }
+  @keyframes varre { to { transform: translateY(170px); } }
+  .topo { display: flex; justify-content: space-between; align-items: end; gap: 10px; border-bottom: 1px solid var(--linha); padding-bottom: 8px; }
+  .rotulo { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--texto-2); }
+  .total { font: 700 28px/1 var(--titulo); font-variant-numeric: tabular-nums; }
+  #feed { margin: 0; padding: 8px 0 0; list-style: none; display: grid; gap: 4px; }
+  #feed li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; white-space: nowrap; }
+  #feed span:nth-child(1) { color: var(--texto-2); }
+  #feed span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
+  #feed span:nth-child(3) { color: var(--verde); font-weight: 700; }
+  #feed li.novo { animation: entra .35s ease-out; }
+  @keyframes entra { from { transform: translateX(-14px); opacity: .2; } }
 
-  .modulos { display: grid; gap: 12px; }
-  .modulo {
-    --cor: var(--ciano);
-    position: relative; display: grid; gap: 10px;
-    padding: 16px 16px 14px; border-radius: 12px;
-    background: linear-gradient(180deg, var(--painel-2), var(--painel));
-    border: 1px solid var(--linha);
-    color: inherit; text-decoration: none;
-    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
-  }
-  .modulo::before, .modulo::after { content: ""; position: absolute; width: 10px; height: 10px; border: 1px solid var(--cor); opacity: .8; }
-  .modulo::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 12px; }
-  .modulo::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 12px; }
-  .modulo:hover, .modulo:focus-visible { transform: translateY(-2px); border-color: var(--cor); box-shadow: 0 0 0 1px var(--cor), 0 10px 30px -12px var(--cor); outline: none; }
-  .arte { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--linha); }
-  .cabeca { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--texto-2); }
-  .id { color: var(--cor); }
-  .pilula { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--linha); border-radius: 999px; padding: 2px 9px; font-size: 10px; }
-  .pilula i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
-  .pilula.espera i { background: var(--ambar); }
-  .modulo h2 { margin: 0; font: 700 21px/1.15 var(--display); letter-spacing: -0.01em; }
-  .modulo p { margin: 0; color: var(--texto-2); }
-  .acao { color: var(--cor); font-weight: 700; font-size: 13px; }
-  .acao::before { content: "> "; opacity: .7; }
-  .exemplo { color: var(--ambar); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; margin-left: 8px; font-weight: 500; font-family: var(--mono); }
+  /* destaques */
+  .tops { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tops li { display: grid; gap: 4px; align-content: start; background: var(--vidro); border: 1px solid var(--linha); border-top-color: var(--vermelho); border-radius: 4px; padding: 12px; min-width: 0; }
+  .tops svg { width: 26px; height: 26px; fill: none; stroke: var(--vermelho); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px var(--brilho)); }
+  .tops b { font: 700 16px/1.2 var(--titulo); text-transform: uppercase; }
+  .tops span { font-size: 11px; line-height: 1.4; color: var(--texto-2); }
+  h2 { margin: 10px 0 0; text-align: center; font: 700 18px var(--titulo); text-transform: uppercase; }
+  .passos { margin: 0; padding: 0; list-style: none; counter-reset: passo; display: grid; gap: 8px; }
+  .passos li { counter-increment: passo; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 12px; align-items: center; background: var(--vidro); border: 1px solid var(--linha); border-radius: 4px; padding: 10px 12px; }
+  .passos li::before { content: counter(passo); grid-row: span 2; display: grid; place-items: center; height: 34px; font: 700 18px var(--titulo); color: var(--branco); background: var(--vermelho-fundo); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+  .passos b { font: 700 15px/1.3 var(--titulo); text-transform: uppercase; }
+  .passos span { font-size: 11px; line-height: 1.4; color: var(--texto-2); }
+  .preco { text-align: center; font-size: 11px; color: var(--texto-2); margin-top: 6px; }
+  .preco strong { display: block; font: 700 22px var(--titulo); color: var(--vermelho); text-transform: uppercase; text-shadow: 0 0 18px var(--brilho); }
+  .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; font-size: 12px; }
+  .links a { color: var(--texto-2); }
 
-  .contato { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
-  .arroba { flex: 1 1 160px; padding: 11px 14px; border-radius: 10px; background: var(--painel); border: 1px solid var(--linha); font-weight: 700; user-select: all; }
-  .arroba::before { content: "$ "; color: var(--ciano); font-weight: 400; }
-  a.copiar { display: inline-flex; align-items: center; text-decoration: none; font: 700 13px var(--mono); color: var(--fundo); background: var(--ciano); border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer; }
-  a.copiar:hover, a.copiar:focus-visible { filter: brightness(1.12); outline: 2px solid var(--texto); outline-offset: 2px; }
-  .rodape { margin: 0; text-align: center; color: var(--texto-2); font-size: 12px; }
-  .rodape a { color: var(--ciano); }
+  .taxas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .taxas div { display: grid; gap: 6px; align-content: start; text-align: center; background: var(--vidro); border: 1px solid var(--linha); border-top-color: var(--vermelho); border-radius: 4px; padding: 14px 8px; min-width: 0; }
+  .taxas span { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--vermelho); }
+  .taxas b { font: 700 28px/1 var(--titulo); font-variant-numeric: tabular-nums; }
+  .taxas small { font-size: 11px; line-height: 1.5; color: var(--texto-2); }
+  .chamadas { display: grid; gap: 10px; }
+  .botao small { display: block; margin-top: 4px; font: 400 11px var(--mono); letter-spacing: 0; text-transform: none; }
+  .botao.vazado { background: var(--vidro); box-shadow: inset 0 0 0 1px var(--vermelho); }
+  .botao { display: block; padding: 15px;text-align: center; text-decoration: none; font: 700 17px var(--titulo); letter-spacing: .05em; text-transform: uppercase; color: var(--branco); background: var(--vermelho-fundo); clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+  .botao:focus-visible { outline-offset: -5px; }
+  .botao:hover { filter: brightness(1.12); }
 
-  @media (max-width: 380px) { h1 { font-size: 30px; } }
-  @media (prefers-reduced-motion: reduce) { .ponto, .cursor { animation: none; } .modulo { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .ponto, .painel::after, #feed li.novo { animation: none; } .painel::after { display: none; } }
 </style>
-
 </head>
 <body>
-<main>
-  <div class="status" role="status">
-    <span><span class="ponto" aria-hidden="true"></span>sistema online</span>
-    <span>2 projetos ativos</span>
-  </div>
 
-  <header class="apresenta">
-    <p class="prompt">&gt; whoami<span class="cursor" aria-hidden="true"></span></p>
-    <h1>PRO,<br><span>sistemas no Telegram.</span></h1>
+<main>
+  <header class="capa">
+    <img src="logo.jpg" width="800" height="450" alt="PROVips">
+    <span class="online"><span class="ponto" aria-hidden="true"></span>online</span>
   </header>
 
-  <section aria-labelledby="t-mod">
-    <p class="rotulo" id="t-mod">projetos</p>
-    <div class="modulos">
-      <a class="modulo" style="--cor: var(--ciano)" href="https://t.me/hubaspro" target="_blank" rel="noopener">
-        <img class="arte" src="assinaturas.png" alt="Painel do PROVips no Telegram: status do bot, assinantes e menu de opções" width="1280" height="720">
-        <div class="cabeca"><span class="id">mod_01</span><span class="pilula"><i></i>online</span></div>
-        <h2>PROVips</h2>
-        <p>Sistema pra você, vendedora, que quer criar o seu bot VIP. Criar é gratuito e há apenas uma taxa por venda realizada. Clique aqui pra conferir mais.</p>
-        <span class="acao">conferir_mais</span>
-      </a>
-      <a class="modulo" style="--cor: var(--violeta)" href="https://t.me/luciol0?text=oi%2C%20queria%20conhecer%20a%20proai%20e%20testar%20nos%20meus%20grupos" target="_blank" rel="noopener">
-        <img class="arte" src="proai.png" alt="Conversa em um grupo do Telegram em que a ProAI responde dúvidas, dá boas-vindas e remove spam" width="1280" height="720">
-        <div class="cabeca"><span class="id">mod_02</span><span class="pilula"><i></i>online</span></div>
-        <h2>ProAI</h2>
-        <p>IA que administra os seus grupos e conversa sozinha com o pessoal.</p>
-        <span class="acao">testar_nos_meus_grupos</span>
-      </a>
+  <h1>Seu VIP <em>vende sozinho</em></h1>
+
+  <section class="painel" aria-label="Simulação de vendas chegando">
+    <div class="topo">
+      <span class="rotulo">Hoje<br>simulação</span>
+      <span class="total" id="total">R$ 189,60</span>
     </div>
+    <ul id="feed">
+      <li><span>22:41</span><span>Pix pago · 30 dias</span><span>+29,90</span></li>
+      <li><span>22:41</span><span>Entrada liberada</span><span>OK</span></li>
+      <li><span>22:17</span><span>Pix pago · 90 dias</span><span>+69,90</span></li>
+      <li><span>21:58</span><span>Venceu: removido</span><span>OK</span></li>
+    </ul>
   </section>
 
-    <section aria-labelledby="t-contato">
-    <p class="rotulo" id="t-contato">contato</p>
-    <div class="contato">
-      <span class="arroba">@luciol0</span>
-      <a class="copiar" href="https://t.me/luciol0" target="_blank" rel="noopener">enviar mensagem</a>
-    </div>
-  </section>
+  <ul class="tops">
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+      <b>Venda dormindo</b><span>Cobra e libera a entrada 24h</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>
+      <b>Pix na sua conta</b><span>No banco que é seu</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><path d="M4 20 20 4"/></svg>
+      <b>Foto com blur</b><span>Só vê quem pagar</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+      <b>Resgata venda</b><span>Chama quem não pagou o Pix</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H5v16h9"/><path d="M10 12h11M17 8l4 4-4 4"/></svg>
+      <b>Venceu, saiu</b><span>Avisa antes e remove quem não renovou</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><path d="M8 8h.01"/></svg>
+      <b>Promo e cupom</b><span>Desconto e oferta extra na hora da compra</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l9 5V5l-9 5z"/><path d="M19 9a4 4 0 0 1 0 6"/></svg>
+      <b>Divulga sozinho</b><span>Anúncio todo dia no horário que você escolher</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>
+      <b>Vários VIPs</b><span>Todos no mesmo bot, cada um com seu preço</span>
+    </li>
+  </ul>
 
-  <p class="rodape">novidades do PROVips em <a href="https://t.me/hubaspro" target="_blank" rel="noopener">@hubaspro</a></p>
+  <h2>Comece em 3 passos</h2>
+  <ol class="passos">
+    <li><b>Crie seu bot</b><span>Passo a passo no Telegram, com aprovação</span></li>
+    <li><b>Conecte o banco</b><span>Mercado Pago, Efí ou PushinPay</span></li>
+    <li><b>Divulgue e venda</b><span>Cada venda aparece no seu canal de registro</span></li>
+  </ol>
+
+  <h2>Quanto custa</h2>
+  <p class="preco"><strong>Criar é grátis</strong>A taxa depende do banco</p>
+  <div class="taxas">
+    <div><span>Mercado Pago e Efí</span><b>R$ 1,10</b><small>por venda<br>sem mensalidade</small></div>
+    <div><span>PushinPay</span><b>R$ 9,90</b><small>por mês, todo dia 1º<br>sem taxa por venda</small></div>
+  </div>
+  <p class="preco">O banco pode cobrar as tarifas dele.</p>
+
+  <h2>Crie o seu bot</h2>
+  <div class="chamadas">
+    <a class="botao" href="https://t.me/luciol0?text=oi%2C%20quero%20criar%20o%20meu%20bot%20PROVips" target="_blank" rel="noopener">Criar comigo<small>Me chame e eu te ajudo</small></a>
+    <a class="botao vazado" href="https://t.me/proassi_bot" target="_blank" rel="noopener">Criar por conta própria<small>Direto na central, no seu tempo</small></a>
+  </div>
+
+  <nav class="links">
+    <a href="https://t.me/provsupbot" target="_blank" rel="noopener">Suporte</a>
+    <a href="https://t.me/hubaspro" target="_blank" rel="noopener">Novidades</a>
+  </nav>
 </main>
 
 <script>
+  // Simulação das vendas chegando (valores de exemplo).
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const feed = document.getElementById("feed");
+    const total = document.getElementById("total");
+    const eventos = [
+      ["Pix gerado · 30 dias", "..."],
+      ["Pix pago · 30 dias", 2990],
+      ["Entrada liberada", "OK"],
+      ["Conteúdo vendido", 1500],
+      ["Lembrete enviado", "OK"],
+      ["Pix pago · 90 dias", 6990],
+      ["Entrada liberada", "OK"],
+    ];
+    const INICIO = 18960;
+    let soma = INICIO, i = 0, minuto = 22 * 60 + 42;
+    setInterval(() => {
+      if (document.hidden) return;
+      if (i === eventos.length) { i = 0; soma = INICIO; }
+      const [texto, valor] = eventos[i++];
+      const venda = typeof valor === "number";
+      if (venda) soma += valor;
+      minuto = (minuto + 1) % 1440;
+      const hora = String(Math.floor(minuto / 60)).padStart(2, "0") + ":" + String(minuto % 60).padStart(2, "0");
+      const li = document.createElement("li");
+      li.className = "novo";
+      [hora, texto, venda ? "+" + (valor / 100).toFixed(2).replace(".", ",") : valor].forEach((v) => {
+        const s = document.createElement("span");
+        s.textContent = v;
+        li.appendChild(s);
+      });
+      feed.prepend(li);
+      feed.lastElementChild.remove();
+      total.textContent = "R$ " + (soma / 100).toFixed(2).replace(".", ",");
+    }, 1500);
+  }
+
   // Dentro do Telegram (Mini App): abre em tela cheia e usa o jeito nativo de abrir links t.me.
   const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) {
+  if (tg && tg.initData) {
     tg.ready();
     tg.expand();
     document.querySelectorAll('a[href^="https://t.me/"]').forEach((a) => {
