@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e070b">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Painel PROVips</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  /* Só desenho: os números chegam depois do "#" do endereço (ver src/gerenciador/painelWeb.ts). Nada é enviado nem salvo. */
+  :root { color-scheme: dark; --fundo: #0e070b; --cartao: #1b0f16; --cartao-2: #27161f; --linha: #3a2230; --texto: #f6eef1;
+    --suave: #ab949e; --marca: #e5808c; --marca-forte: #94283a; --bom: #4dd99a; --atencao: #f0b45a; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(96px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  #app { max-width: 440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  p, h2 { margin: 0; }
+  h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+  .topo { display: flex; align-items: center; gap: 10px; padding-top: 14px; }
+  .logo { width: 40px; height: 40px; border-radius: 12px; background: var(--marca-forte); display: grid; place-items: center; font: italic 800 22px sans-serif; flex: none; }
+  .topo div { flex: 1; min-width: 0; }
+  .topo b { display: block; font-size: 17px; }
+  .topo small, .suave { color: var(--suave); }
+  .situacao { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 4px 10px; background: var(--cartao-2); white-space: nowrap; }
+  .situacao.ok { color: var(--bom); }
+  .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .destaque { background: linear-gradient(165deg, #3a1420, var(--cartao) 70%); }
+  .grande { font-size: 34px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .pilulas { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pilulas button { padding: 6px 12px; border-radius: 99px; background: var(--cartao-2); color: var(--suave); font-size: 12px; font-weight: 600; }
+  .pilulas button[aria-pressed="true"] { background: var(--marca-forte); color: var(--texto); }
+  .sobe { color: var(--bom); font-size: 12px; font-weight: 600; } .desce { color: var(--atencao); font-size: 12px; font-weight: 600; }
+  svg { display: block; width: 100%; height: auto; }
+  rect.b { fill: #8f3a49; cursor: pointer; } rect.b.pico, rect.b.sel { fill: var(--marca); }
+  svg text { fill: var(--suave); font-size: 10px; }
+  .leitura { font-size: 12px; color: var(--suave); min-height: 1.45em; }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .trio div { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 10px 6px; text-align: center; min-width: 0; }
+  .trio b { display: block; font-size: 21px; font-variant-numeric: tabular-nums; }
+  .trio span { font-size: 11px; color: var(--suave); }
+  .dica { border-color: #6b4a1f; background: #231a0f; }
+  .linha { display: flex; justify-content: space-between; gap: 10px; }
+  .linha span { min-width: 0; overflow-wrap: anywhere; }
+  .trilho { height: 8px; border-radius: 99px; background: var(--cartao-2); overflow: hidden; margin-top: 4px; }
+  .trilho i { display: block; height: 100%; background: var(--marca); }
+  .rodape { text-align: center; font-size: 11px; color: var(--suave); }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(20, 10, 16, .97); border-top: 1px solid var(--linha); padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  nav div { max-width: 440px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  nav button { padding: 10px 0; border-radius: 12px; font-weight: 700; font-size: 13px; color: var(--suave); }
+  nav button[aria-current="page"] { background: var(--marca-forte); color: var(--texto); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav" hidden aria-label="Telas do painel"><div></div></nav>
+<script>
+const app = document.getElementById("app");
+const limpo = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const num = (n) => (Number.isFinite(Number(n)) ? Number(n) : 0);
+const reais = (c) => "R$ " + (num(c) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+
+function ler() {
+  const achado = /[#&?]d=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if (!achado) return null;
+  try {
+    const bruto = atob(achado[1].replace(/-/g, "+").replace(/_/g, "/"));
+    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(bruto, (c) => c.charCodeAt(0))));
+    return d && d.v === 1 ? d : null;
+  } catch { return null; }
+}
+
+/** Colunas: `valores`, o rótulo de cada uma no eixo e o texto que aparece ao tocar. */
+function colunas(valores, eixo, textoDe, nome) {
+  const W = 320, H = 110, base = 92, passo = W / Math.max(1, valores.length), larg = Math.min(34, passo * 0.68), maior = Math.max(1, ...valores.map(num));
+  let s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Gráfico: ' + nome + '">';
+  valores.forEach((bruto, i) => {
+    const v = num(bruto), h = v ? Math.max(3, (v / maior) * 78) : 1.5, x = passo * i + (passo - larg) / 2;
+    s += '<rect class="b' + (v === maior && v > 0 ? " pico" : "") + '" x="' + x + '" y="' + (base - h) + '" width="' + larg + '" height="' + h + '" rx="2" data-t="' + limpo(textoDe(i, v)) + '"/>';
+    const r = eixo(i);
+    if (r) s += '<text x="' + Math.min(Math.max(x + larg / 2, 14), W - 15) + '" y="106" text-anchor="middle">' + r + "</text>";
+  });
+  return s + "</svg>";
+}
+/** "dd/mm" do dia que está `atras` dias antes de `ultimo` ("AAAA-MM-DD"). */
+function diaAtras(ultimo, atras) {
+  const d = new Date(ultimo + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() - atras);
+  return String(d.getUTCDate()).padStart(2, "0") + "/" + String(d.getUTCMonth() + 1).padStart(2, "0");
+}
+const porHora = (valores, unidade, nome) => colunas(valores, (h) => (h % 4 === 0 ? h + "h" : ""), (h, v) => h + "h: " + v + " " + unidade, nome);
+const porSemana = (valores, unidade, nome) => {
+  const ordem = [1, 2, 3, 4, 5, 6, 0];
+  return colunas(ordem.map((d) => valores[d]), (i) => DIAS[ordem[i]], (i, v) => DIAS[ordem[i]] + ": " + v + " " + unidade, nome);
+};
+const cartao = (titulo, conteudo, extra) => '<section class="cartao ' + (extra || "") + '">' + (titulo ? "<h2>" + titulo + "</h2>" : "") + conteudo + "</section>";
+const grafico = (titulo, svg) => cartao(titulo, svg + '<p class="leitura">Toque numa barra para ver o número.</p>');
+function medidor(nome, par) {
+  const parte = num(par[0]), todo = num(par[1]), p = todo ? Math.round((parte / todo) * 100) : 0;
+  return '<div><p class="linha"><span>' + nome + "</span><b>" + (todo ? p + "% (" + parte + " de " + todo + ")" : "sem dados") + '</b></p><div class="trilho"><i style="width:' + Math.min(100, p) + '%"></i></div></div>';
+}
+
+const dados = ler();
+let aba = "inicio", periodo = "d30";
+
+const TELAS = {
+  inicio(d) {
+    const p = periodo === "hoje" ? d.hoje : d[periodo];
+    const antes = num(p[2]);
+    const variacao = antes ? Math.round(((num(p[0]) - antes) / antes) * 100) : null;
+    const dias = periodo === "d7" ? d.porDia.slice(-7) : d.porDia;
+    return cartao("",
+      '<div class="pilulas">' + [["hoje", "Hoje"], ["d7", "7 dias"], ["d30", "30 dias"]].map(([k, n]) => '<button type="button" data-periodo="' + k + '" aria-pressed="' + (periodo === k) + '">' + n + "</button>").join("") + "</div>" +
+      '<div><p class="grande">' + reais(p[0]) + '</p><p class="suave">' + num(p[1]) + (num(p[1]) === 1 ? " venda" : " vendas") + "</p>" +
+      (variacao === null ? "" : '<p class="' + (variacao >= 0 ? "sobe" : "desce") + '">' + (variacao >= 0 ? "▲ " : "▼ ") + Math.abs(variacao) + "% que o período anterior</p>") + "</div>" +
+      colunas(dias, (i) => ((dias.length - 1 - i) % (dias.length > 7 ? 7 : 1) === 0 ? diaAtras(d.ultimoDia, dias.length - 1 - i) : ""), (i, v) => diaAtras(d.ultimoDia, dias.length - 1 - i) + ": " + reais(v), "vendas por dia") +
+      '<p class="leitura">Toque numa barra para ver o valor.</p>', "destaque") +
+      '<div class="trio"><div><b>' + num(d.ativos) + "</b><span>assinantes</span></div><div><b>" + num(d.aguardando) + "</b><span>aguardando</span></div><div><b>" + num(d.pessoas) + "</b><span>no bot</span></div></div>" +
+      (d.dica ? cartao("O que fazer", "<p>" + limpo(d.dica) + "</p>", "dica") : "") +
+      cartao("Desde o começo", '<p class="linha"><span>Total vendido</span><b>' + reais(d.total[0]) + '</b></p><p class="linha"><span>Vendas</span><b>' + num(d.total[1]) + '</b></p><p class="linha"><span>Valor médio</span><b>' + reais(d.ticket) + "</b></p>");
+  },
+  analise(d) {
+    return grafico("Vendas por dia da semana", porSemana(d.semana, "vendas", "vendas por dia da semana")) +
+      grafico("Vendas por hora", porHora(d.horas, "vendas", "vendas por hora")) +
+      cartao("Quem fica", medidor("Renovam", d.renovam) + medidor("Compraram de novo", d.recompra) + medidor("Cobranças pagas (30 dias)", d.pix) +
+        '<p class="linha"><span>Vencem em 7 dias</span><b>' + num(d.vencem) + '</b></p><p class="linha"><span>Venceram e não voltaram (7 dias)</span><b>' + num(d.sumiram) + "</b></p>") +
+      (d.planos.length ? cartao("Planos que mais vendem", d.planos.map((p) => '<p class="linha"><span>' + limpo(p[0]) + "</span><b>" + num(p[1]) + " · " + reais(p[2]) + "</b></p>").join("")) : "");
+  },
+  movimento(d) {
+    const topo = cartao("Pessoas no bot", '<p class="grande">' + num(d.pessoas) + '</p><p class="suave">' + num(d.bloquearam) + " bloquearam</p>");
+    if (!d.desde) return topo + cartao("", '<p class="suave">A contagem de quem abre o bot começa na próxima pessoa que der /start.</p>');
+    const n = d.chegaramDia.length;
+    return topo +
+      grafico("Quem abriu o bot, por dia", colunas(d.chegaramDia, (i) => ((n - 1 - i) % 7 === 0 ? diaAtras(d.ultimoDia, n - 1 - i) : ""), (i, v) => diaAtras(d.ultimoDia, n - 1 - i) + ": " + v + " pessoas", "pessoas por dia")) +
+      grafico("Em que hora chegam", porHora(d.chegaramHora, "pessoas", "pessoas por hora")) +
+      '<p class="rodape">Contando desde ' + limpo(d.desde.split("-").reverse().join("/")) + ".</p>";
+  },
+};
+
+function desenhar(subir) {
+  if (!dados) {
+    app.innerHTML = '<div class="topo"><span class="logo">P</span><div><b>Painel PROVips</b></div></div>' + cartao("", "<p>Abra este painel pelo botão <b>Abrir painel</b> no @proassi_bot.</p>");
+    return;
+  }
+  const hora = new Date(dados.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  app.innerHTML = '<header class="topo"><span class="logo">P</span><div><b>' + limpo(dados.nome) + "</b><small>" + (dados.arroba ? "@" + limpo(dados.arroba) : "") + '</small></div><span class="situacao' + (dados.noAr ? " ok" : "") + '">' + (dados.noAr ? "No ar" : "Desligado") + "</span></header>" +
+    TELAS[aba](dados) + '<p class="rodape">Números de ' + hora + ". Para atualizar, feche e toque em 🔄 Atualizar no bot.<br>Para mudar algo, use o Menu em botões.</p>";
+  const nav = document.getElementById("nav");
+  nav.hidden = false;
+  nav.firstElementChild.innerHTML = [["inicio", "Início"], ["analise", "Análise"], ["movimento", "Movimento"]].map(([k, n]) => '<button type="button" data-aba="' + k + '"' + (aba === k ? ' aria-current="page"' : "") + ">" + n + "</button>").join("");
+  if (subir) window.scrollTo(0, 0);
+}
+
+document.addEventListener("click", (e) => {
+  const barra = e.target.closest("rect.b");
+  if (barra) {
+    const caixa = barra.closest(".cartao");
+    caixa.querySelectorAll("rect.sel").forEach((r) => r.classList.remove("sel"));
+    barra.classList.add("sel");
+    caixa.querySelector(".leitura").textContent = barra.getAttribute("data-t");
+    return;
+  }
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.dataset.aba) { aba = t.dataset.aba; desenhar(true); }
+  if (t.dataset.periodo) { periodo = t.dataset.periodo; desenhar(); }
+});
+desenhar();
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg && tg.initData !== undefined) { tg.ready(); tg.expand(); }
+</script>
+</body>
+</html>
